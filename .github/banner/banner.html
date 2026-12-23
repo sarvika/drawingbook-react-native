@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<!--
+  Source of banner.png (README, 2560×1280) and social-preview.png (GitHub social preview, 1280×640).
+  The layout follows the banner of sarvika/drawingbook. Colors are the dark theme tokens from
+  src/theme/tokens.generated.ts. Render with ./render.sh.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=block" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    font-family: "Geist", system-ui, sans-serif;
+    color: #ECECEF;
+    background:
+      radial-gradient(900px 420px at 18% -12%, rgb(109 73 253 / 0.30), transparent 70%),
+      radial-gradient(700px 380px at 82% -18%, rgb(69 164 247 / 0.14), transparent 70%),
+      #131316;
+    position: relative;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+  }
+
+  /* Left column: name, line and install command */
+  .intro { position: absolute; left: 80px; top: 0; bottom: 0; width: 540px; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .mark { width: 56px; height: 56px; }
+  .name { font-size: 60px; line-height: 64px; font-weight: 600; letter-spacing: -0.03em; }
+  .lede { font-size: 22px; line-height: 32px; color: #BABAC1; max-width: 500px; }
+  .install {
+    align-self: flex-start;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 16px; color: #D0D0D5;
+    background: #0B0B0E; border-radius: 10px; padding: 12px 16px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .08);
+  }
+  .install b { color: #A594FE; font-weight: 500; }
+  .tags { display: flex; gap: 8px; }
+  .tag { font-size: 13px; line-height: 20px; color: #BABAC1; padding: 2px 10px; border-radius: 999px; box-shadow: 0 0 0 1px #2E2E31; }
+
+  /* Right: a phone, and parts beside it */
+  .stage { position: absolute; left: 660px; top: 56px; width: 560px; height: 560px; }
+  .phone {
+    position: absolute; left: 0; top: 0; width: 272px; height: 560px; border-radius: 44px; padding: 10px;
+    background: #0B0B0E; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 24px 60px -20px rgb(0 0 0 / .8);
+  }
+  .screen { position: relative; height: 100%; border-radius: 34px; background: #131316; overflow: hidden; padding: 0 14px; }
+  .status { display: flex; justify-content: space-between; align-items: center; height: 44px; font-size: 13px; font-weight: 600; padding: 0 10px; }
+  .island { width: 84px; height: 24px; border-radius: 99px; background: #000; }
+  .eyebrow { font-size: 11px; color: #ADADB5; margin-top: 6px; }
+  .title { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
+  .card {
+    background: #1E1E20; border-radius: 16px; padding: 14px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 1px 2px rgb(0 0 0 / .4), 0 18px 40px -16px rgb(0 0 0 / .7);
+  }
+  .label { font-size: 12px; line-height: 18px; color: #ADADB5; }
+  .figure { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
+  .split { display: flex; gap: 3px; height: 6px; margin: 10px 0 0; }
+  .split i { border-radius: 3px; }
+  .seg { display: flex; background: #19191C; border-radius: 10px; padding: 3px; box-shadow: inset 0 0 0 1px #2E2E31; margin-top: 12px; }
+  .seg span { flex: 1; text-align: center; font-size: 12px; line-height: 26px; color: #ADADB5; border-radius: 7px; }
+  .seg span.sel { background: #3A3A40; color: #ECECEF; font-weight: 500; }
+  .list { margin-top: 12px; border-radius: 16px; background: #1E1E20; box-shadow: 0 0 0 1px rgb(255 255 255 / .06); }
+  .li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; }
+  .li + .li { border-top: 1px solid #262629; }
+  .avatar { width: 28px; height: 28px; border-radius: 99px; font-size: 11px; font-weight: 600; display: grid; place-items: center; flex: none; }
+  .grow { flex: 1; min-width: 0; }
+  .sub { font-size: 11px; color: #ADADB5; }
+  .badge { font-size: 11px; line-height: 16px; font-weight: 500; padding: 1px 7px; border-radius: 4px; }
+  .ok { color: #58E487; background: #0A3519; box-shadow: inset 0 0 0 1px #095322; }
+  .warn { color: #DCA55A; background: #221D16; box-shadow: inset 0 0 0 1px #5E4A2C; }
+  .info { color: #D5CCFF; background: #2A2062; box-shadow: inset 0 0 0 1px #3B2C94; }
+  .tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; justify-content: space-around; padding-top: 10px; background: #19191C; border-top: 1px solid #262629; font-size: 10px; color: #ADADB5; }
+  .tabbar span { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tabbar i { width: 18px; height: 18px; border-radius: 5px; box-shadow: inset 0 0 0 1.6px currentColor; }
+  .tabbar .on { color: #A594FE; }
+
+  .side { position: absolute; left: 296px; width: 264px; }
+  .cal { top: 56px; }
+  .cal-head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+  .chev { color: #ADADB5; font-weight: 400; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 0; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .days .wd { font-size: 10px; color: #ADADB5; text-transform: uppercase; }
+  .days span { line-height: 28px; }
+  .days .we { color: #ADADB5; }
+  .days .band { background: #2A2062; color: #D5CCFF; }
+  .days .start { background: linear-gradient(90deg, transparent 50%, #2A2062 50%); }
+  .days .end { background: linear-gradient(90deg, #2A2062 50%, transparent 50%); }
+  .days b { display: block; margin: 0 auto; width: 28px; border-radius: 99px; background: #A594FE; color: #131316; font-weight: 600; }
+  .days .today { box-shadow: inset 0 0 0 1.5px #A594FE; border-radius: 99px; color: #A594FE; font-weight: 600; }
+  .buttons { display: flex; gap: 8px; margin-top: 14px; }
+  .btn { flex: 1; text-align: center; font-size: 13px; line-height: 20px; font-weight: 500; padding: 8px 12px; border-radius: 8px; }
+  .primary { background: #E2E2E6; color: #131316; }
+  .tonal { background: #2C2C2E; color: #ECECEF; }
+
+  .toast { top: 336px; display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 16px 40px rgb(0 0 0 / .65); }
+  .tick { width: 22px; height: 22px; border-radius: 99px; background: #0A3519; color: #58E487; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+  .undo { color: #A594FE; font-size: 13px; font-weight: 500; }
+  .switch { top: 412px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+  .track { width: 40px; height: 24px; border-radius: 99px; background: #A594FE; position: relative; }
+  .track::after { content: ""; position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 99px; background: #131316; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+
+  <section class="intro">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#E2E2E6"/><path d="M8 9.5c2.8-.9 5.5-.6 7.5.9v13c-2-1.4-4.7-1.7-7.5-.9zM24 9.5c-2.8-.9-5.5-.6-7.5.9v13c2-1.4 4.7-1.7 7.5-.9z" fill="#131316"/></svg>
+      <h1 class="name">Drawing Book</h1>
+    </div>
+    <p class="lede">Components, design tokens and design guidance for React Native apps. Light and dark themes.</p>
+    <div class="install"><b>npm</b> install @sarvika/drawingbook-react-native</div>
+    <div class="tags">
+      <span class="tag">React Native</span>
+      <span class="tag">Expo and bare</span>
+      <span class="tag">TypeScript</span>
+    </div>
+  </section>
+
+  <section class="stage">
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="island"></span><span>●●●</span></div>
+      <div class="eyebrow">This month</div>
+      <div class="title">Invoices</div>
+      <div class="card" style="margin-top:12px">
+        <div class="label">Outstanding</div>
+        <div class="figure">$25,365</div>
+        <div class="split"><i style="flex:37;background:#58E487"></i><i style="flex:49;background:#A594FE"></i><i style="flex:14;background:#F09275"></i></div>
+      </div>
+      <div class="seg"><span class="sel">All</span><span>Paid</span><span>Open</span><span>Late</span></div>
+      <div class="list">
+        <div class="li"><span class="avatar" style="background:#2B2A5C;color:#D5CCFF">NW</span><span class="grow">Northwind<div class="sub">INV-1042 · $4,200</div></span><span class="badge ok">Paid</span></div>
+        <div class="li"><span class="avatar" style="background:#243B52;color:#BFE0FF">MT</span><span class="grow">Mehta Traders<div class="sub">INV-1043 · $6,250</div></span><span class="badge info">Open</span></div>
+        <div class="li"><span class="avatar" style="background:#4A2A40;color:#FFC9E4">AC</span><span class="grow">Acme Co<div class="sub">INV-1039 · $1,875</div></span><span class="badge warn">Late</span></div>
+      </div>
+      <div class="tabbar"><span class="on"><i></i>Home</span><span><i></i>Invoices</span><span><i></i>Team</span><span><i></i>Settings</span></div>
+    </div></div>
+
+    <div class="card side cal">
+      <div class="cal-head"><span class="chev">‹</span><span>March 2026</span><span class="chev">›</span></div>
+      <div class="days">
+        <span class="wd">Mo</span><span class="wd">Tu</span><span class="wd">We</span><span class="wd">Th</span><span class="wd">Fr</span><span class="wd">Sa</span><span class="wd">Su</span>
+        <span></span><span></span><span></span><span></span><span></span><span class="we">7</span><span class="we">8</span>
+        <span>9</span><span class="start"><b>10</b></span><span class="band">11</span><span class="band">12</span><span class="end"><b>13</b></span><span class="we">14</span><span class="we">15</span>
+        <span>16</span><span>17</span><span class="today">18</span><span>19</span><span>20</span><span class="we">21</span><span class="we">22</span>
+      </div>
+      <div class="buttons"><span class="btn tonal">Cancel</span><span class="btn primary">Apply</span></div>
+    </div>
+
+    <div class="card side toast">
+      <span class="tick">✓</span><span class="grow" style="font-size:13px">Invoice sent<div class="sub">To accounts@northwind.com</div></span><span class="undo">Undo</span>
+    </div>
+
+    <div class="card side switch">
+      <span>Visit reminders<div class="sub">15 minutes before</div></span><span class="track"></span>
+    </div>
+  </section>
+</body>
+</html>
