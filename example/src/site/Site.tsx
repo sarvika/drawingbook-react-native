@@ -2,14 +2,15 @@ import { useCallback, useEffect, useRef, useState, type ComponentProps, type Com
 import { Animated, BackHandler, Modal as RNModal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type TextInputKeyPressEvent } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { ArrowLeft, ArrowRight, Ban, ChevronRight, Plus, Boxes, ChevronDown, Component, CornerDownLeft, Hand, House, Menu, RefreshCw, Search, SearchX, Smartphone, Sparkles, SunMoon, X } from 'lucide-react-native'
-import { Badge, Button, Empty, Input, NavItem, NavList, NavSection, Segmented, Stack, Text, alpha, toast, fontStyle, radius, textScale, useReducedMotion, useTheme } from '@sarvika/drawingbook-react-native'
+import { ArrowLeft, ArrowRight, Ban, ChevronRight, Plus, Boxes, ChevronDown, Component, CornerDownLeft, Hand, House, Menu, RefreshCw, Search, SearchX, Smartphone, Sparkles, SunMoon, Sun, Moon, X } from 'lucide-react-native'
+import { Badge, Button, Empty, IconButton, Input, NavItem, NavList, NavSection, Segmented, Stack, Text, alpha, toast, fontStyle, radius, textScale, useReducedMotion, useTheme } from '@sarvika/drawingbook-react-native'
 import { GROUPS, PAGES, pageCount, GROUP_ICONS, type PageDef } from './pages'
 import { Bullets, CodeBlock, CopyButton, Eyebrow, Example, PageTitle, PropsTable, SectionTitle } from './parts'
 import { PROPS } from './props'
 import { ThemeSwitch } from './ThemeSwitch'
 import { MOTION, Reveal, USE_NATIVE, useEntrance } from './motion'
 import { PhoneFrame } from './phone'
+import { OwnTheme } from './device'
 import { InvoicesShowcase } from './invoices'
 import Svg, { Circle, Defs, Pattern, Rect } from 'react-native-svg'
 
@@ -719,10 +720,10 @@ function LiveButton({ arrow, ...props }: ComponentProps<typeof Button> & { arrow
 
 /**
  * A phone drawn with the library itself: a bezel, the status bar with the real time, and a small app screen
- * whose two buttons open the site. It rises into view when the page opens; the screen follows the theme.
+ * whose two buttons open the site. It rises into view when the page opens. The phone has its own theme: it follows
+ * the site's switch, and its own button changes only the phone.
  */
 function PhonePreview({ onGo }: { onGo: (id: string) => void }) {
-  const { colors } = useTheme()
   const enter = useEntrance(MOTION.stagger * 2, 760)
   return (
     <Animated.View style={{ width: 272, opacity: enter.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }),
@@ -732,6 +733,25 @@ function PhonePreview({ onGo }: { onGo: (id: string) => void }) {
         { rotateX: enter.interpolate({ inputRange: [0, 1], outputRange: ['12deg', '0deg'] }) },
         { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) },
       ] }}>
+      <OwnTheme><PhoneApp onGo={onGo} /></OwnTheme>
+    </Animated.View>
+  )
+}
+
+/** The phone's own Light and Dark button, as an app would have it: it changes only the phone, not the site. */
+function PhoneThemeButton() {
+  const { scheme, setMode, colors } = useTheme()
+  const dark = scheme === 'dark'
+  return (
+    <IconButton size="sm" label={dark ? 'Light theme in the phone' : 'Dark theme in the phone'} onPress={() => setMode(dark ? 'light' : 'dark')}
+      icon={dark ? <Sun size={14} color={colors.ink} /> : <Moon size={14} color={colors.ink} />} />
+  )
+}
+
+/** The app screen in the hero phone, in the phone's own theme. */
+function PhoneApp({ onGo }: { onGo: (id: string) => void }) {
+  const { colors } = useTheme()
+  return (
       <PhoneFrame height={560} label="Drawing Book on a phone">
           {/* The app. */}
           <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 18, gap: 14 }}>
@@ -741,7 +761,7 @@ function PhonePreview({ onGo }: { onGo: (id: string) => void }) {
                   <Text size="xs" weight="semibold" style={{ color: colors.onPrimary }}>D</Text>
                 </View>
                 <Text size="sm" weight="semibold" style={{ flex: 1 }}>Drawing Book</Text>
-                <ThemeSwitch />
+                <PhoneThemeButton />
               </Stack>
             </Reveal>
             <Reveal index={7}>
@@ -758,7 +778,6 @@ function PhonePreview({ onGo }: { onGo: (id: string) => void }) {
             </Reveal>
           </View>
       </PhoneFrame>
-    </Animated.View>
   )
 }
 

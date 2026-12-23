@@ -224,7 +224,7 @@ export default function App() {
         code: `<ThemeProvider mode="dark">
   <App />
 </ThemeProvider>` },
-      { title: 'Switch the theme', render: ThemeDemo, screen: { title: 'Appearance', back: 'Settings', height: 220 }, tryHint: 'Pick Light or Dark: the whole site follows.',
+      { title: 'Switch the theme', render: ThemeDemo, screen: { title: 'Appearance', back: 'Settings', height: 220, ownTheme: true }, tryHint: 'Pick Light or Dark: only this phone changes. The switch at the top changes the site.',
         code: `const { mode, setMode } = useTheme()
 setMode('dark') // 'light' | 'dark' | 'system'` },
     ],

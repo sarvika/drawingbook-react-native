@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react'
 import { AccessibilityInfo, Animated, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native'
 import * as Clipboard from 'expo-clipboard'
-import { Check, Code2, Copy, FileCode, Hand, type LucideProps } from 'lucide-react-native'
+import { Check, Code2, Copy, FileCode, Hand, WrapText, type LucideProps } from 'lucide-react-native'
 import { Badge, Stack, Text, alpha, radius, useReducedMotion, useTheme } from '@sarvika/drawingbook-react-native'
 import { MOTION, USE_NATIVE } from './motion'
 import { DevicePreview, useDeviceFrame, type ScreenDef } from './device'
@@ -204,15 +204,36 @@ function FlavorOption({ flavor: f, on }: { flavor: Flavor; on: boolean }) {
 }
 
 const NO_SELECT = Platform.OS === 'web' ? ({ userSelect: 'none' } as const) : {}
+/** A thin scrollbar that suits the dark console, on web. */
+const CONSOLE_SCROLLBAR = Platform.OS === 'web' ? ({ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255, 255, 255, 0.22) transparent' } as object) : {}
+
+/** Turns line wrapping on and off in a code block, on the dark console. */
+function WrapButton({ on, onPress }: { on: boolean; onPress: () => void }) {
+  const { colors } = useTheme()
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={on ? 'Do not wrap lines' : 'Wrap lines'} accessibilityState={{ selected: on }}
+      onPress={onPress} hitSlop={6}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({
+        width: 30, height: 30, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: pressed ? 'rgba(255, 255, 255, 0.14)' : on ? 'rgba(255, 255, 255, 0.12)' : hovered ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
+      })}>
+      <WrapText size={14} color={on ? colors.onConsole : colors.onConsoleMuted} />
+    </Pressable>
+  )
+}
 
 /**
  * Code on the dark console block, which stays dark in both themes: a header with the language (and file),
  * a copy button, colored code, and line numbers that are left out when the code is selected or copied.
- * A one-line shell command shows a $ prompt instead of a number.
+ * A one-line shell command shows a $ prompt instead of a number. Lines wider than the block scroll sideways;
+ * then a wrap button in the header wraps them inside the block instead.
  */
 export function CodeBlock({ code, lang = 'TSX', file }: { code: string; lang?: string; file?: string }) {
   const { colors } = useTheme()
   const current = useFlavor()
+  const [wrap, setWrap] = useState(false)
+  const [viewW, setViewW] = useState(0)
+  const [contentW, setContentW] = useState(0)
   const tsx = lang === 'TSX'
   const jsx = tsx && current === 'JSX'
   const text = jsx ? toJsx(code.trim()) : code.trim()
@@ -220,30 +241,39 @@ export function CodeBlock({ code, lang = 'TSX', file }: { code: string; lang?: s
   const lines = text.split('\n')
   const shell = lang === 'Shell'
   const output = lang === 'Output'
+  const overflows = viewW > 0 && contentW > viewW + 1
+  const body = (
+    <View style={wrap ? { paddingVertical: 14, paddingRight: 16 } : undefined}>
+      {lines.map((l, i) => (
+        <View key={i} style={{ flexDirection: 'row' }}>
+          <Text size="sm" mono selectable={false} style={[{ width: 44, paddingRight: 16, textAlign: 'right', lineHeight: 22, color: colors.onConsoleMuted, opacity: 0.35 }, NO_SELECT]}>
+            {output || (shell && l.startsWith('#')) ? ' ' : shell ? (l ? '$' : ' ') : i + 1}
+          </Text>
+          <Text size="sm" mono style={[{ lineHeight: 22, color: SYNTAX.plain }, wrap && { flex: 1, minWidth: 0 }]}>
+            {l ? highlight(l, lang).map((t, j) => <Text key={j} size="sm" mono style={{ lineHeight: 22, color: SYNTAX[t.tone] }}>{t.text}</Text>) : ' '}
+          </Text>
+        </View>
+      ))}
+    </View>
+  )
   return (
     <View style={{ backgroundColor: colors.console, borderRadius: radius.float, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.06)' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 14, paddingRight: 6, height: 40, borderBottomWidth: 1, borderBottomColor: 'rgba(255, 255, 255, 0.07)' }}>
-        {/* The file first; the language (a TSX/JSX switch for TypeScript) at the right, beside Copy. */}
+        {/* The file first; the language (a TSX/JSX switch for TypeScript) at the right, beside Wrap and Copy. */}
         {shownFile
           ? <Text size="xs" mono style={{ color: colors.onConsole, flex: 1 }} truncate>{shownFile}</Text>
           : tsx ? <View style={{ flex: 1 }} /> : <Text size="xs" mono style={{ color: colors.onConsoleMuted, opacity: 0.7, flex: 1 }}>{lang}</Text>}
         {tsx && <FlavorSwitch />}
+        {(overflows || wrap) && <WrapButton on={wrap} onPress={() => setWrap(!wrap)} />}
         {!output && <CopyButton text={shell ? lines.filter((l) => l && !l.startsWith('#')).join('\n') : text} label={shownFile ? `Copy ${shownFile}` : 'Copy code'} onDark />}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingVertical: 14, paddingRight: 16 }}>
-        <View>
-          {lines.map((l, i) => (
-            <View key={i} style={{ flexDirection: 'row' }}>
-              <Text size="sm" mono selectable={false} style={[{ width: 44, paddingRight: 16, textAlign: 'right', lineHeight: 22, color: colors.onConsoleMuted, opacity: 0.35 }, NO_SELECT]}>
-                {output || (shell && l.startsWith('#')) ? ' ' : shell ? (l ? '$' : ' ') : i + 1}
-              </Text>
-              <Text size="sm" mono style={{ lineHeight: 22, color: SYNTAX.plain }}>
-                {l ? highlight(l, lang).map((t, j) => <Text key={j} size="sm" mono style={{ lineHeight: 22, color: SYNTAX[t.tone] }}>{t.text}</Text>) : ' '}
-              </Text>
-            </View>
-          ))}
-        </View>
-      </ScrollView>
+      {wrap ? body : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={overflows} style={CONSOLE_SCROLLBAR}
+          onLayout={(e) => setViewW(e.nativeEvent.layout.width)} onContentSizeChange={(w) => setContentW(w)}
+          contentContainerStyle={{ paddingVertical: 14, paddingRight: 16 }}>
+          {body}
+        </ScrollView>
+      )}
     </View>
   )
 }

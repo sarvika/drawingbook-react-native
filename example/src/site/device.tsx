@@ -1,7 +1,7 @@
-import { createContext, useContext, useId, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, type ReactNode } from 'react'
 import { ScrollView, View, useWindowDimensions } from 'react-native'
 import { ChevronLeft, FileText, House, Settings, Users, type LucideProps } from 'lucide-react-native'
-import { OverlayHost, Stack, Text, Toaster, alpha, radius, useTheme, type OverlayPresentation, type ToastOptions } from '@sarvika/drawingbook-react-native'
+import { OverlayHost, Stack, Text, ThemeProvider, Toaster, alpha, radius, useTheme, type ThemeMode, type OverlayPresentation, type ToastOptions } from '@sarvika/drawingbook-react-native'
 import { PhoneFrame } from './phone'
 
 /** The width of the phone in doc previews: a 300 px device, 282 px of screen. */
@@ -41,8 +41,29 @@ export interface ScreenDef {
   height?: number
   /** `canvas` (default) for grouped lists and cards; `surface` for a plain white screen such as a form. */
   background?: 'canvas' | 'surface'
+  /** The phone has a theme of its own: switching it inside the demo leaves the site as it is. */
+  ownTheme?: boolean
   /** The demo fills the screen under the bar and scrolls itself (a list, or a library Screen), in place of the preview's scroll view. */
   fill?: boolean
+}
+
+function FollowSite({ mode, children }: { mode: ThemeMode; children: ReactNode }) {
+  const { setMode } = useTheme()
+  useEffect(() => setMode(mode), [mode, setMode])
+  return <>{children}</>
+}
+
+/**
+ * A theme of its own for a phone preview. It starts as the site's and follows the site's switch; a switch inside the
+ * phone changes only the phone.
+ */
+export function OwnTheme({ children }: { children: ReactNode }) {
+  const { mode, fonts } = useTheme()
+  return (
+    <ThemeProvider mode={mode} fonts={fonts}>
+      <FollowSite mode={mode}>{children}</FollowSite>
+    </ThemeProvider>
+  )
 }
 
 /** The navigation bar of an app screen: an optional back link, the title and one action. */
@@ -104,6 +125,11 @@ function HomeIndicator({ background }: { background: string }) {
  * dialogs and sheets open over the window as they would in the app.
  */
 export function DevicePreview({ screen, children }: { screen: ScreenDef; children: ReactNode }) {
+  if (screen.ownTheme) return <OwnTheme><DevicePreview screen={{ ...screen, ownTheme: false }}>{children}</DevicePreview></OwnTheme>
+  return <DeviceScreen screen={screen}>{children}</DeviceScreen>
+}
+
+function DeviceScreen({ screen, children }: { screen: ScreenDef; children: ReactNode }) {
   const { colors } = useTheme()
   const framed = useDeviceFrame()
   const toaster = `device-${useId()}`
