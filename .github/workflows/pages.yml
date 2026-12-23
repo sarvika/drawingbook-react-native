@@ -1,0 +1,68 @@
+# Builds the docs site (example/, an Expo app) for the web and publishes it to GitHub Pages. The site uses the
+# library's source from this repository (example/metro.config.js), so a push to main updates both together.
+# One-time setup: Settings > Pages > Source: GitHub Actions.
+name: Deploy docs to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            example/package-lock.json
+
+      - name: Test the library
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+
+      - name: Install and check the site
+        working-directory: example
+        run: |
+          npm ci
+          npx tsc --noEmit
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      # Pages serve the site under the repository's path, such as /drawingbook-react-native.
+      - name: Build the site
+        working-directory: example
+        env:
+          EXPO_BASE_URL: ${{ steps.pages.outputs.base_path }}
+        run: npm run export:web
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: example/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

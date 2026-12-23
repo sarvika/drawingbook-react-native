@@ -1,0 +1,9 @@
+node_modules/
+dist/
+example/.expo/
+example/dist/
+example/web-build/
+example/ios/
+example/android/
+*.log
+.DS_Store

@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "types": [
+      "jest",
+      "node"
+    ],
+    "noEmit": true
+  },
+  "include": [
+    "src",
+    "scripts",
+    "types"
+  ],
+  "exclude": [
+    "example",
+    "dist",
+    "node_modules"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "@sarvika/drawingbook-react-native/gestures",
+  "private": true,
+  "main": "../dist/gestures/index.js",
+  "types": "../dist/gestures/index.d.ts",
+  "react-native": "../src/gestures/index.tsx",
+  "sideEffects": false
+}

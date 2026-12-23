@@ -1,0 +1,8 @@
+{
+  "name": "@sarvika/drawingbook-react-native/notifications",
+  "private": true,
+  "main": "../dist/notifications/index.js",
+  "types": "../dist/notifications/index.d.ts",
+  "react-native": "../src/notifications/index.tsx",
+  "sideEffects": false
+}

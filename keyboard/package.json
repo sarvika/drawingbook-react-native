@@ -1,0 +1,8 @@
+{
+  "name": "@sarvika/drawingbook-react-native/keyboard",
+  "private": true,
+  "main": "../dist/keyboard/index.js",
+  "types": "../dist/keyboard/index.d.ts",
+  "react-native": "../src/keyboard/index.tsx",
+  "sideEffects": false
+}

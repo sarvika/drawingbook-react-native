@@ -1,0 +1,57 @@
+# Publishes @sarvika/drawingbook-react-native to npmjs.com when a version tag (v0.1.0, v1.2.3-beta.1, ...) is pushed.
+# The tag must match the version in package.json. A prerelease version (one with a "-") is published under the "next"
+# dist-tag, so "latest" keeps pointing at the last stable release.
+#
+# Authentication uses npm trusted publishing (OIDC): no npm token is stored in the repository. The package's settings
+# on npmjs.com must list this repository (sarvika/drawingbook-react-native) and this workflow file (publish.yml) as a
+# trusted publisher. npm allows that only for a package that exists, so the first version is published by hand by
+# someone with publish rights to @sarvika (npm login, then npm publish).
+name: Publish package
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@11
+
+      - name: Check that the tag matches package.json
+        if: github.ref_type == 'tag'
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package.json version ${version}."
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      - name: Publish
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [[ "${version}" == *-* ]]; then
+            npm publish --tag next
+          else
+            npm publish
+          fi

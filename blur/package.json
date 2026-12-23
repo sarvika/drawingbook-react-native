@@ -1,0 +1,8 @@
+{
+  "name": "@sarvika/drawingbook-react-native/blur",
+  "private": true,
+  "main": "../dist/blur/index.js",
+  "types": "../dist/blur/index.d.ts",
+  "react-native": "../src/blur/index.tsx",
+  "sideEffects": false
+}

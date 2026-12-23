@@ -1,0 +1,90 @@
+{
+  "$comment": "Versions tested together, by React Native minor. Each row is the set an Expo SDK ships in its bundledNativeModules.json (Expo tests them together); React Navigation is not in Expo's list and its version 7 supports every row. Update a row when a new SDK or React Native release comes out.",
+  "updated": "2026-12-22",
+  "library": {
+    "react": ">=19",
+    "react-native": ">=0.79"
+  },
+  "rows": {
+    "0.79": {
+      "expoSdk": 53,
+      "reactNative": "0.79.6",
+      "react": "19.0.0",
+      "packages": {
+        "react-native-safe-area-context": "5.4.0",
+        "react-native-screens": "~4.11.1",
+        "react-native-gesture-handler": "~2.24.0",
+        "react-native-reanimated": "~3.17.4"
+      }
+    },
+    "0.81": {
+      "expoSdk": 54,
+      "reactNative": "0.81.5",
+      "react": "19.1.0",
+      "packages": {
+        "react-native-safe-area-context": "~5.6.0",
+        "react-native-screens": "~4.16.0",
+        "react-native-gesture-handler": "~2.28.0",
+        "react-native-reanimated": "~4.1.1",
+        "react-native-worklets": "0.5.1",
+        "react-native-keyboard-controller": "1.18.5"
+      }
+    },
+    "0.83": {
+      "expoSdk": 55,
+      "reactNative": "0.83.10",
+      "react": "19.2.0",
+      "packages": {
+        "react-native-safe-area-context": "~5.6.2",
+        "react-native-screens": "~4.23.0",
+        "react-native-gesture-handler": "~2.30.0",
+        "react-native-reanimated": "4.2.1",
+        "react-native-worklets": "0.7.4",
+        "react-native-keyboard-controller": "1.20.7"
+      }
+    },
+    "0.85": {
+      "expoSdk": 56,
+      "reactNative": "0.85.3",
+      "react": "19.2.3",
+      "packages": {
+        "react-native-safe-area-context": "~5.7.0",
+        "react-native-screens": "~4.26.0",
+        "react-native-gesture-handler": "~2.31.1",
+        "react-native-reanimated": "4.3.1",
+        "react-native-worklets": "0.8.3",
+        "react-native-keyboard-controller": "1.21.6"
+      }
+    },
+    "0.86": {
+      "expoSdk": 57,
+      "reactNative": "0.86.3",
+      "react": "19.2.3",
+      "packages": {
+        "react-native-safe-area-context": "~5.7.0",
+        "react-native-screens": "~4.26.0",
+        "react-native-gesture-handler": "~2.32.0",
+        "react-native-reanimated": "4.5.1",
+        "react-native-worklets": "0.10.1",
+        "react-native-keyboard-controller": "1.21.9"
+      }
+    },
+    "0.88": {
+      "expoSdk": 58,
+      "reactNative": "0.88.2",
+      "react": "19.3.0",
+      "packages": {
+        "react-native-safe-area-context": "~5.11.1",
+        "react-native-screens": "~4.31.0",
+        "react-native-gesture-handler": "~3.3.0",
+        "react-native-reanimated": "4.7.1",
+        "react-native-worklets": "0.13.3",
+        "react-native-keyboard-controller": "1.22.7"
+      }
+    }
+  },
+  "any": {
+    "@react-navigation/native": "^7.5.5",
+    "@react-navigation/native-stack": "^7.22.0"
+  }
+}
